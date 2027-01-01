@@ -172,6 +172,11 @@ define([
             })
 
             me.btnDocInfo.menu.on('show:after', _.bind(this.onDocInfoShow, this));
+            me.btnDocInfo.menu.on('hide:after', function() {
+                _.defer(function(){
+                    me.api.asc_enableKeyEvents(true);
+                }, 100);
+            });
 
             me.onChangeProtectDocument();
         }
@@ -494,6 +499,16 @@ define([
                     this._state.docProtection = props;
                     this.SetDisabled(this._isDisabled);
                 }
+            },
+
+            /**
+             * Open the page number box or the word count menu
+             * @param {string} name - 'goto' or 'wordcount'
+             */
+            openPanel: function(name) {
+                var $btn = name === 'goto' ? this.$el.find('#label-pages') : this.btnDocInfo && this.btnDocInfo.cmpEl && this.btnDocInfo.cmpEl.find('button').addBack('button').first();
+                if ($btn && $btn.is(':visible') && !$btn.parent().hasClass('open'))
+                    $btn.trigger($.Event('click', {which: 1}));
             },
 
             onDocInfoShow: function() {

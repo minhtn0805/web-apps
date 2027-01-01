@@ -152,6 +152,13 @@ define([
                 }
                 return false;
             };
+            if (!Common.Utils.isMac) {
+                // the same shortcut as in Word, it follows the suspended state of the main one
+                keymap['ctrl+alt+m'] = function() {
+                    !window.key.isSuspended(me.hkComments) && keymap[me.hkComments]();
+                    return false;
+                };
+            }
             Common.util.Shortcuts.delegateShortcuts({shortcuts:keymap});
 
             Common.Utils.InternalSettings.set('de-equation-toolbar-hide', Common.localStorage.getBool('de-equation-toolbar-hide'));

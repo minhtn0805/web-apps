@@ -335,6 +335,19 @@
     }
   }
 
+  // check if the handlers of the given key are suspended
+  function isSuspended(key, scope) {
+    var keys = key.split('+'),
+        mods = getMods(keys),
+        handlers = _handlers[code(keys[keys.length - 1])] || [];
+
+    scope = scope || getScope();
+    for (var i = 0; i < handlers.length; i++) {
+      if (handlers[i].scope === scope && handlers[i].locked && compareArray(handlers[i].mods, mods)) return true;
+    }
+    return false;
+  }
+
   function resume(key, scope) {
     if (key) {
       setKeyOptions(key, scope, 'locked', false)
@@ -356,6 +369,7 @@
   global.key.unbind = unbindKey;
   global.key.suspend = suspend;
   global.key.resume = resume;
+  global.key.isSuspended = isSuspended;
 
   if(typeof module !== 'undefined') module.exports = key;
 
