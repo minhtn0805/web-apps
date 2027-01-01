@@ -418,6 +418,10 @@ define([
                     me._needShowSpecPasteMenu = !event.shiftKey && !event.altKey && event.keyCode == Common.UI.Keys.CTRL;
                 }
                 if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey){
+                    if (key === Common.UI.Keys.EQUALITY && event.isDefaultPrevented()) {
+                        // the editor has already handled Ctrl+= (subscript)
+                        return;
+                    }
                     if (key === Common.UI.Keys.NUM_PLUS || key === Common.UI.Keys.EQUALITY || (Common.Utils.isGecko && key === Common.UI.Keys.EQUALITY_FF) || (Common.Utils.isOpera && key == 43)){
                         me.api.zoomIn();
                         event.preventDefault();
