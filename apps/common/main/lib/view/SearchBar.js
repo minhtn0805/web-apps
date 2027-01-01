@@ -98,6 +98,10 @@ define([
                 this.fireEvent('search:keydown', [this.inputSearch.val(), e]);
             }, this));
 
+            this.$window.on('keydown', _.bind(function (e) {
+                Common.Utils.moveFocusByTab(this.$window, e);
+            }, this));
+
             const is_svg_icon = this.iconType === 'svg';
             this.btnBack = new Common.UI.Button({
                 parentEl: $('#search-bar-back'),

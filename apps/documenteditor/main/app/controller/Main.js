@@ -396,6 +396,7 @@ define([
                             }, this)
                         }
                     });
+                    $(document).on('keydown', _.bind(this.onFieldKeyDown, this));
                 }
 
                 me.defaultTitleText = '{{APP_TITLE_TEXT}}';
@@ -404,6 +405,29 @@ define([
                 me.warnNoLicenseUsers = (me.warnNoLicenseUsers || '').replace(/%1/g, '{{COMPANY_NAME}}');
                 me.textNoLicenseTitle = (me.textNoLicenseTitle || '').replace(/%1/g, '{{COMPANY_NAME}}');
                 me.textNoResourcesTitle = (me.textNoResourcesTitle || '').replace(/%1/g, '{{COMPANY_NAME}}');
+            },
+
+            isPanelField: function(el) {
+                // area_id is the input of the editor itself, buttons keep the focus only if they are marked as focusable
+                return !!el && el.id !== 'area_id' &&
+                    (/^(INPUT|TEXTAREA)$/.test(el.nodeName) || el.nodeName === 'BUTTON' && $(el).hasClass('canfocused'));
+            },
+
+            // The editor handles its own shortcuts only when the document is focused,
+            // but it must be possible to save and print the document from the fields of the panels (search, comments)
+            onFieldKeyDown: function(e) {
+                if (!this.api || !this.appOptions.isEdit || !this.isPanelField(e.target) || Common.Utils.ModalWindow.isVisible())
+                    return;
+
+                var types = Asc.c_oAscDocumentShortcutType,
+                    type = this.api.asc_getShortcutAction(e.keyCode, e.ctrlKey || e.metaKey, e.shiftKey, e.altKey);
+                if (type === types.Save) {
+                    this.api.asc_Save();
+                    e.preventDefault();
+                } else if (type === types.PrintPreviewAndPrint) {
+                    this.onPrint();
+                    e.preventDefault();
+                }
             },
 
             loadConfig: function(data) {
@@ -1140,7 +1164,8 @@ define([
                     (!this.getApplication().getController('LeftMenu').dlgSearch || !this.getApplication().getController('LeftMenu').dlgSearch.isVisible()) &&
                     (!this.getApplication().getController('Toolbar').dlgSymbolTable || !this.getApplication().getController('Toolbar').dlgSymbolTable.isVisible()) &&
                     !((id == Asc.c_oAscAsyncAction['LoadDocumentFonts'] || id == Asc.c_oAscAsyncAction['LoadFonts'] || id == Asc.c_oAscAsyncAction['ApplyChanges'] || id == Asc.c_oAscAsyncAction['DownloadAs'] || id == Asc.c_oAscAsyncAction['LoadImage'] || id == Asc.c_oAscAsyncAction['UploadImage']) &&
-                      (this.dontCloseDummyComment || this.inTextareaControl || Common.Utils.ModalWindow.isVisible() || this.inFormControl)) ) {
+                      (this.dontCloseDummyComment || this.inTextareaControl || Common.Utils.ModalWindow.isVisible() || this.inFormControl)) &&
+                    !(id == Asc.c_oAscAsyncAction['Save'] && this.isPanelField(document.activeElement))) { // continue typing in the field after saving
 //                        this.onEditComplete(this.loadMask); // if try to set the focus, then when accepting co-authoring changes, composite input ends.
                         this.api.asc_enableKeyEvents(true);
                 }

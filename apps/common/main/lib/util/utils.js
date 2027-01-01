@@ -1421,6 +1421,26 @@ define([], function () {
         }
     };
 
+    // Move the focus inside the container by Tab and Shift+Tab. The editor takes the focus away from the elements without text input,
+    // so the next element is marked as focusable while it's reached by the keyboard
+    Common.Utils.moveFocusByTab = function (container, e) {
+        if (e.keyCode !== Common.UI.Keys.TAB || e.ctrlKey || e.altKey || e.metaKey) return;
+
+        var items = container.find('input, button').filter(':visible').filter(function() {
+                return !this.disabled && !$(this).hasClass('disabled');
+            }),
+            index = items.index(e.target),
+            next = index < 0 ? items.eq(0) : items.eq((index + (e.shiftKey ? -1 : 1)) % items.length);
+
+        next.addClass('canfocused').one('blur', function() {
+            next.removeClass('canfocused');
+        });
+        next.focus();
+        next.is('input:not([type=checkbox])') && next.select();
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
     Common.Utils.checkComponentLoaded = function (cmp) {
         return typeof cmp === 'function';
     }

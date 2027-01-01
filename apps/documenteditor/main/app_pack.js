@@ -87,6 +87,7 @@ require([
     'documenteditor/main/app/view/StyleTitleDialog',
     'documenteditor/main/app/view/ModifyStyleDialog',
     'documenteditor/main/app/view/MailingsDialogs',
+    'documenteditor/main/app/view/FontSettingsDialog',
     'documenteditor/main/app/view/TableFormulaDialog',
     'documenteditor/main/app/view/TableToTextDialog',
     'documenteditor/main/app/view/TextToTableDialog',
