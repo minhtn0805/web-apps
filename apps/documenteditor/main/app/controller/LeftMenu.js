@@ -154,6 +154,13 @@ define([
                 /** coauthoring end **/
                 'f1': _.bind(this.onShortcut, this, 'help')
             };
+            if (!Common.Utils.isMac) {
+                keymap['f12'] = _.bind(this.onShortcut, this, 'save');
+                keymap['ctrl+f12'] = _.bind(this.onShortcut, this, 'open');
+                keymap['ctrl+shift+e'] = _.bind(this.onShortcut, this, 'review');
+                keymap['ctrl+g,f5'] = _.bind(this.onShortcut, this, 'goto');
+                keymap['ctrl+shift+g'] = _.bind(this.onShortcut, this, 'wordcount');
+            }
             keymap[Common.Utils.isMac ? 'ctrl+alt+f' : 'alt+f'] = _.bind(this.onShortcut, this, 'file');
             keymap[Common.Utils.isMac ? 'ctrl+alt+q' : 'alt+q'] = _.bind(this.onShortcut, this, 'chat');
             Common.util.Shortcuts.delegateShortcuts({shortcuts:keymap});
@@ -889,6 +896,23 @@ define([
                             } else
                                 this.api.asc_DownloadOrigin();
                         }
+                    }
+                    return false;
+                case 'open':
+                    if (this.mode.isDesktopApp)
+                        this.leftMenu.menuFile.fireEvent('item:click', [this.leftMenu.menuFile, 'file:open']);
+                    return false;
+                case 'review':
+                    var protection = this._state.docProtection;
+                    if (this.mode.canReview && !this.mode.isReviewOnly && !this._state.disableEditing &&
+                        !(protection.isReadOnly || protection.isReviewOnly || protection.isFormsOnly || protection.isCommentsOnly))
+                        Common.NotificationCenter.trigger('reviewchanges:turn', !this.api.asc_IsTrackRevisions());
+                    return false;
+                case 'goto':
+                case 'wordcount':
+                    if (!this.leftMenu.menuFile.isVisible()) {
+                        Common.UI.Menu.Manager.hideAll();
+                        DE.getController('Statusbar').getView('Statusbar').openPanel(s);
                     }
                     return false;
                 case 'help':
