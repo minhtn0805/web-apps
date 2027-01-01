@@ -121,6 +121,7 @@ define([
             if (!me.isSSE) {
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.paste] = me.textPaste;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.sourceformatting] = me.txtPasteSourceFormat;
+                me._arrSpecialPaste[Asc.c_oSpecialPasteProps.mergeFormatting] = me.txtPasteMergeFormat;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.keepTextOnly] = me.txtKeepTextOnly;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.insertAsNestedTable] = me.textNest;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.overwriteCells] = me.txtOverwriteCells;
@@ -130,8 +131,8 @@ define([
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.destinationFormattingLink] = me.txtDestLink;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.picture] = me.txtPastePicture;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.destinationFormatting] = me.txtPasteDestFormat;
-                me._arrSpecialPaste[Asc.c_oSpecialPasteProps.uniteList] = documentHolder.txtUniteList;
-                me._arrSpecialPaste[Asc.c_oSpecialPasteProps.doNotUniteList] = documentHolder.txtDoNotUniteList;
+                me._arrSpecialPaste[Asc.c_oSpecialPasteProps.uniteList] = me.txtUniteList;
+                me._arrSpecialPaste[Asc.c_oSpecialPasteProps.doNotUniteList] = me.txtDoNotUniteList;
             } else {
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.paste] = [me.txtPaste, 0];
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.pasteOnlyFormula] = [me.txtPasteFormulas, 0];
@@ -257,6 +258,7 @@ define([
             if (!me.isSSE) {
                 me.hkSpecPaste[Asc.c_oSpecialPasteProps.paste] = 'P';
                 me.hkSpecPaste[Asc.c_oSpecialPasteProps.sourceformatting] = 'K';
+                me.hkSpecPaste[Asc.c_oSpecialPasteProps.mergeFormatting] = 'M';
                 me.hkSpecPaste[Asc.c_oSpecialPasteProps.keepTextOnly] = 'T';
                 me.hkSpecPaste[Asc.c_oSpecialPasteProps.insertAsNestedTable] = 'N';
                 me.hkSpecPaste[Asc.c_oSpecialPasteProps.overwriteCells] = 'O';
