@@ -293,16 +293,16 @@ define([
             });
         },
 
+        // paragraph spacing is always shown in points, other units can be typed
         createSpacing: function(el, label, setter) {
-            var me = this,
-                isPt = Common.Utils.Metric.getCurrentMetric() === Common.Utils.Metric.c_MetricUnits.pt;
+            var me = this;
             var spinner = new Common.UI.MetricSpinner({
                 el          : $(el),
-                step        : isPt ? 1 : 0.1,
+                step        : 6,
                 width       : 80,
-                defaultUnit : Common.Utils.Metric.getCurrentMetricName(),
+                defaultUnit : Common.Utils.Metric.getMetricName(Common.Utils.Metric.c_MetricUnits.pt),
                 value       : '',
-                maxValue    : Common.Utils.Metric.fnRecalcFromMM(558.8),
+                maxValue    : 1584,
                 minValue    : 0,
                 allowAuto   : true,
                 autoText    : this.txtAuto,
@@ -312,7 +312,7 @@ define([
                 if (me._noApply) return;
                 var value = field.getNumberValue();
                 me.applyParagraphProps(function(props) {
-                    props.get_Spacing()[setter](value < 0 ? -1 : Common.Utils.Metric.fnRecalcToMM(value));
+                    props.get_Spacing()[setter](value < 0 ? -1 : value * 25.4 / 72);
                 });
             });
             this.spinners.push(spinner);
@@ -412,7 +412,7 @@ define([
         },
 
         setSpacingValue: function(spinner, value) {
-            spinner.setValue(value === null || value === undefined ? '' : (value < 0 ? -1 : Common.Utils.Metric.fnRecalcFromMM(value)), true);
+            spinner.setValue(value === null || value === undefined ? '' : (value < 0 ? -1 : parseFloat((value * 72 / 25.4).toFixed(2))), true);
         },
 
         updateColor: function(color) {
