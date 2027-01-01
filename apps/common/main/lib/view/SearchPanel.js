@@ -199,6 +199,10 @@ define([
                     this.fireEvent('search:showredact', [true]);
                 }, this));
 
+                this.$el.on('keydown', '#search-box', function(e) {
+                    Common.Utils.moveFocusByTab(me.$el, e);
+                });
+
                 this.$resultsContainer = $('#search-results');
                 this.$resultsContainer.hide();
 
@@ -354,6 +358,15 @@ define([
             }, 10);
         },
 
+        getFocusedButton: function () {
+            return this.$el.find('button.canfocused').filter(document.activeElement);
+        },
+
+        // a disabled button doesn't receive the keyboard events, so return to the search field
+        checkFocus: function (button) {
+            button.length && (button[0].disabled || button.hasClass('disabled')) && this.focus();
+        },
+
         getFocusElement: function () {
             return this.inputText.$el.find('input');
         },
@@ -486,8 +499,10 @@ define([
 
         disableNavButtons: function (resultNumber, allResults) {
             var disable = (this.inputText._input.val() === '' && !window.SSE) || !allResults;
+            var focused = this.getFocusedButton();
             this.btnBack.setDisabled(disable);
             this.btnNext.setDisabled(disable);
+            disable && this.checkFocus(focused);
         },
 
         disableRedactButtons: function (disable) {
@@ -501,8 +516,10 @@ define([
         },
 
         disableReplaceButtons: function (disable) {
+            var focused = this.getFocusedButton();
             this.btnReplace.setDisabled(disable);
             this.btnReplaceAll.setDisabled(disable);
+            disable && this.checkFocus(focused);
         },
 
         textFind: 'Find',
