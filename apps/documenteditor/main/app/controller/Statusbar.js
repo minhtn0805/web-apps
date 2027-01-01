@@ -143,6 +143,7 @@ define([
                     me.api.asc_registerCallback('asc_onChangeViewerTargetType', _.bind(me.onChangeViewerTargetType, me));
                     me.api.asc_setViewerTargetType('hand');
                 }
+                config.isEdit && me.initVietInput();
 
                 var statusbarIsHidden = Common.localStorage.getBool("de-hidden-status");
                 if ( config.canReview && !statusbarIsHidden ) {
@@ -179,6 +180,38 @@ define([
                     }
                 }
             });
+        },
+
+        initVietInput: function() {
+            if (!this.api.asc_setVietInput) return;
+
+            this.vietInput = {
+                method: Common.localStorage.getItem('de-viet-input') || 'off',
+                modern: Common.localStorage.getBool('de-viet-input-modern')
+            };
+            this.statusbar.btnVietInput.menu.on('item:click', _.bind(function(menu, item) {
+                if (item.value === 'modern') {
+                    this.vietInput.modern = item.isChecked();
+                    Common.localStorage.setBool('de-viet-input-modern', this.vietInput.modern);
+                } else {
+                    this.vietInput.method = item.value;
+                    Common.localStorage.setItem('de-viet-input', item.value);
+                }
+                this.applyVietInput();
+                Common.NotificationCenter.trigger('edit:complete', this.statusbar);
+            }, this));
+            this.api.asc_registerCallback('asc_onVietInputSuspend', _.bind(function() {
+                this.statusbar.setVietInput(this.vietInput.method, this.vietInput.modern, true);
+            }, this));
+            this.applyVietInput();
+        },
+
+        applyVietInput: function() {
+            var options = {enabled: this.vietInput.method !== 'off', toneStyle: this.vietInput.modern ? 'modern' : 'old'};
+            if (options.enabled)
+                options.method = this.vietInput.method;
+            this.api.asc_setVietInput(options);
+            this.statusbar.setVietInput(this.vietInput.method, this.vietInput.modern, false);
         },
 
         onChangeCompactView: function (view, status, suppressSave) {

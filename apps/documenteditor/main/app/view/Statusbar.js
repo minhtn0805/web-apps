@@ -262,6 +262,27 @@ define([
                     menu: true
                 });
 
+                this.btnVietInput = new Common.UI.Button({
+                    cls         : 'btn-toolbar',
+                    scaling     : false,
+                    caption     : this.txtVietInputOff,
+                    hint        : this.tipVietInput,
+                    hintAnchor  : 'top-left',
+                    dataHint    : '0',
+                    dataHintDirection: 'top',
+                    menu: new Common.UI.Menu({
+                        style: 'margin-top:-5px;',
+                        menuAlign: 'bl-tl',
+                        items: [
+                            { caption: this.txtVietInputOffItem, value: 'off', checkable: true, toggleGroup: 'viet-input' },
+                            { caption: 'Telex', value: 'telex', checkable: true, toggleGroup: 'viet-input' },
+                            { caption: 'VNI', value: 'vni', checkable: true, toggleGroup: 'viet-input' },
+                            { caption: '--' },
+                            { caption: this.txtVietInputModern, value: 'modern', checkable: true }
+                        ]
+                    })
+                });
+
                 this.langMenu = new Common.UI.MenuSimple({
                     cls: 'lang-menu shifted-right',
                     style: 'margin-top:-5px;',
@@ -374,6 +395,7 @@ define([
                     me.btnLanguage.render($('#btn-cnt-lang', me.$layout));
                     me.btnLanguage.setMenu(me.langMenu);
                     me.langMenu.prevTip = 'en';
+                    me.btnVietInput.render($('#btn-viet-input', me.$layout));
                 }
                 me.btnDocInfo.render($('#slot-status-btn-info', me.$layout));
 
@@ -407,6 +429,16 @@ define([
                 }
                 return this;
 
+            },
+
+            // method: 'off' | 'telex' | 'vni', suspended - another input method (UniKey, Windows) is in use
+            setVietInput: function(method, modern, suspended) {
+                var names = {off: this.txtVietInputOff, telex: 'Telex', vni: 'VNI'};
+                this.btnVietInput.setCaption(suspended ? this.txtVietInputSuspended : names[method]);
+                this.btnVietInput.updateHint(suspended ? this.tipVietInputSuspended : this.tipVietInput);
+                _.each(this.btnVietInput.menu.getItems(true), function(item) {
+                    item.setChecked(item.value === 'modern' ? modern : (!suspended && item.value === method), true);
+                });
             },
 
             setMode: function(mode) {
@@ -552,6 +584,12 @@ define([
             tipZoomIn           : 'Zoom In',
             tipZoomOut          : 'Zoom Out',
             tipZoomFactor       : 'Magnification',
+            txtVietInputOff     : 'VI: off',
+            txtVietInputOffItem : 'Turn off',
+            txtVietInputModern  : 'Tone marks as in hoà, thuý',
+            txtVietInputSuspended: 'VI: paused',
+            tipVietInput        : 'Vietnamese input method',
+            tipVietInputSuspended: 'Paused because UniKey or another input method is typing Vietnamese. Choose Telex or VNI to use the built-in one again.',
             tipSetLang          : 'Set Text Language',
             txtPageNumInvalid   : 'Page number invalid',
             textTrackChanges    : 'Track Changes',

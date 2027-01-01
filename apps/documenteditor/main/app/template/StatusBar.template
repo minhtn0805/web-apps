@@ -16,6 +16,8 @@
     </div>
     <div class="status-group cnt-flex-center" style="flex-shrink:0;">
         <div class="separator short el-edit"></div>
+        <span id="btn-viet-input" class="el-edit"></span>
+        <div class="separator short el-edit"></div>
         <span id="btn-cnt-lang" class="el-edit" data-layout-name="statusBar-textLang"></span>
         <span id="btn-doc-lang" class="el-edit" data-layout-name="statusBar-docLang"></span>
         <div class="separator short el-edit space"></div>
