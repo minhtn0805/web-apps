@@ -161,7 +161,9 @@ define([], function () {
             // The most frequent condition is a form of address
             var names = this.options.names,
                 gender = _.find(names, function (name) {
-                    return /gi[oơ][iíớ]|ph[aá]i|gender|sex/i.test(name.normalize('NFC'));
+                    // Names of columns are compared without diacritics: 'Giới tính', 'GioiTinh', 'gioi_tinh'
+                    name = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+                    return /gioi[\s_-]*tinh|^(gioi|phai|sex)$|gender/i.test(name);
                 });
             this.cmbField = createCombo($window.find('#mailings-dlg-field'), _.map(names, function (name) {
                 return {displayValue: name, value: name};
