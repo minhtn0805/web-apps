@@ -220,6 +220,7 @@ define([
             this.btnAdd.on('click', _.bind(function (e) {
                 var me = this;
                 (new Common.Views.TextInputDialog({
+                    cls: 'modal-dlg caption-label-dlg',
                     label: me.textLabel,
                     inputConfig: {
                         allowBlank  : false,
