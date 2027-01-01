@@ -160,6 +160,7 @@ define([
                 keymap['ctrl+shift+e'] = _.bind(this.onShortcut, this, 'review');
                 keymap['ctrl+g,f5'] = _.bind(this.onShortcut, this, 'goto');
                 keymap['ctrl+shift+g'] = _.bind(this.onShortcut, this, 'wordcount');
+                keymap['ctrl+d,ctrl+shift+f'] = _.bind(this.onShortcut, this, 'font');
             }
             keymap[Common.Utils.isMac ? 'ctrl+alt+f' : 'alt+f'] = _.bind(this.onShortcut, this, 'file');
             keymap[Common.Utils.isMac ? 'ctrl+alt+q' : 'alt+q'] = _.bind(this.onShortcut, this, 'chat');
@@ -907,6 +908,15 @@ define([
                     if (this.mode.canReview && !this.mode.isReviewOnly && !this._state.disableEditing &&
                         !(protection.isReadOnly || protection.isReviewOnly || protection.isFormsOnly || protection.isCommentsOnly))
                         Common.NotificationCenter.trigger('reviewchanges:turn', !this.api.asc_IsTrackRevisions());
+                    return false;
+                case 'font':
+                    var docHolder = DE.getController('DocumentHolder');
+                    protection = this._state.docProtection;
+                    if (docHolder.fontSettingsClick && this.mode.isEdit && !this._state.disableEditing && !this.leftMenu.menuFile.isVisible() &&
+                        !(protection.isReadOnly || protection.isFormsOnly || protection.isCommentsOnly)) {
+                        Common.UI.Menu.Manager.hideAll();
+                        docHolder.fontSettingsClick();
+                    }
                     return false;
                 case 'goto':
                 case 'wordcount':

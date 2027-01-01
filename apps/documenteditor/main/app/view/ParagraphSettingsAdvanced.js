@@ -1098,6 +1098,8 @@ define([
             if (this.storageName) {
                 var value = Common.localStorage.getItem(this.storageName);
                 this.setActiveCategory((value!==null) ? parseInt(value) : 0);
+            } else if (this.options.activeCategory!==undefined) {
+                this.setActiveCategory(this.options.activeCategory);
             }
         },
 

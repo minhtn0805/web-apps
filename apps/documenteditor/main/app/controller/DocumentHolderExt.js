@@ -2207,7 +2207,7 @@ define([], function () {
                         elValue = selectedElements[i].get_ObjectValue();
 
                         if (Asc.c_oAscTypeSelectElement.Paragraph == elType) {
-                            win = new DE.Views.ParagraphSettingsAdvanced({
+                            win = new DE.Views.ParagraphSettingsAdvanced(_.extend({
                                 tableStylerRows     : 2,
                                 tableStylerColumns  : 1,
                                 paragraphProps      : elValue,
@@ -2224,7 +2224,7 @@ define([], function () {
                                     }
                                     me.editComplete();
                                 }
-                            });
+                            }, item.windowOptions));
                             break;
                         }
                     }
@@ -2235,6 +2235,20 @@ define([], function () {
                 win.show();
                 return win;
             }
+        };
+
+        // open the font tab of the paragraph settings without changing the tab which is opened by default
+        dh.fontSettingsClick = function() {
+            var selectedElements = this.api && this.api.getSelectedElements(),
+                item = {windowOptions: {storageName: '', activeCategory: 3}};
+            _.each(selectedElements, function(element) {
+                if (Asc.c_oAscTypeSelectElement.Image == element.get_ObjectType()) {
+                    var value = element.get_ObjectValue();
+                    item.isChart = !!value.get_ChartProperties();
+                    item.isSmartArtInternal = !!(value.get_ShapeProperties() && value.get_ShapeProperties().get_FromSmartArtInternal());
+                }
+            });
+            return this.advancedParagraphClick(item);
         };
 
         dh.advancedFrameClick = function(isFrame, item, e, eOpt){
