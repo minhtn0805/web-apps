@@ -303,3 +303,33 @@
         mask: url("@{paste-icon}") center / 32px 32px no-repeat;
     }
 }
+
+// Names of the groups of buttons, see GroupCaptions.js
+@group-captions-height: 12px;
+.toolbar {
+    .box-controls {
+        position: relative;
+        height: calc(@toolbar-height-controls + @group-captions-height);
+        padding-bottom: calc(@toolbar-v-paddings + @group-captions-height);
+    }
+
+    .group-captions {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(@toolbar-v-paddings / 2 - 2px);
+        height: 14px;
+        pointer-events: none;
+
+        > span {
+            position: absolute;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+            font-size: 11px;
+            line-height: 14px;
+            color: @text-secondary;
+        }
+    }
+}

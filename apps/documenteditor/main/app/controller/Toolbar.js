@@ -45,6 +45,7 @@ define([
     'core',
     'common/main/lib/component/Window',
     'documenteditor/main/app/view/Toolbar',
+    'documenteditor/main/app/view/GroupCaptions',
     'documenteditor/main/app/controller/PageLayout',
 ], function () {
     'use strict';
@@ -4004,6 +4005,8 @@ define([
                 !editmode && !compactview && visible && Common.Utils.InternalSettings.set('toolbar-active-tab', 'view'); // need to activate later
             }
             config.isEdit && Array.prototype.push.apply(me.toolbar.lockControls, viewtab.getView('ViewTab').getButtons());
+
+            new DE.Views.GroupCaptions(me.toolbar);
         },
 
         onAppReady: function (config) {
