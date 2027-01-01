@@ -2239,18 +2239,38 @@ define([], function () {
             }
         };
 
-        // open the font tab of the paragraph settings without changing the tab which is opened by default
+        // open the font dialog for the selected text
         dh.fontSettingsClick = function() {
-            var selectedElements = this.api && this.api.getSelectedElements(),
-                item = {windowOptions: {storageName: '', activeCategory: 3}};
-            _.each(selectedElements, function(element) {
-                if (Asc.c_oAscTypeSelectElement.Image == element.get_ObjectType()) {
+            var me = this,
+                hasText = false,
+                hidePosition = false,
+                fontEditor;
+            _.each(this.api && this.api.getSelectedElements(), function(element) {
+                var type = element.get_ObjectType();
+                if (Asc.c_oAscTypeSelectElement.Paragraph == type) {
+                    hasText = true;
+                } else if (Asc.c_oAscTypeSelectElement.Image == type) {
                     var value = element.get_ObjectValue();
-                    item.isChart = !!value.get_ChartProperties();
-                    item.isSmartArtInternal = !!(value.get_ShapeProperties() && value.get_ShapeProperties().get_FromSmartArtInternal());
+                    hidePosition = !!value.get_ChartProperties() ||
+                        !!(value.get_ShapeProperties() && value.get_ShapeProperties().get_FromSmartArtInternal());
                 }
             });
-            return this.advancedParagraphClick(item);
+            fontEditor = hasText && this.api.asc_GetFontEditor();
+            if (!fontEditor || !Common.Utils.checkComponentLoaded(DE.Views.FontSettingsDialog)) return;
+
+            var win = new DE.Views.FontSettingsDialog({
+                api: this.api,
+                fontEditor: fontEditor,
+                fontStore: DE.getController('ModifyStyle').getFontStore(),
+                hidePosition: hidePosition,
+                handler: function(result, value) {
+                    if (result === 'ok')
+                        me.api.asc_ApplyFontEditor(value);
+                    me.editComplete();
+                }
+            });
+            win.show();
+            return win;
         };
 
         dh.advancedFrameClick = function(isFrame, item, e, eOpt){

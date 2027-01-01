@@ -1,0 +1,56 @@
+<div class="settings-panel active">
+<div class="inner-content">
+<table cols="3" style="width: 100%;" role="presentation">
+    <tr>
+        <td class="padding-small" style="padding-right: 10px;">
+            <label class="input-label"><%= scope.textFont %></label>
+            <div id="font-settings-font"></div>
+        </td>
+        <td class="padding-small" style="width: 130px; padding-right: 10px;">
+            <label class="input-label"><%= scope.textStyle %></label>
+            <div id="font-settings-style"></div>
+        </td>
+        <td class="padding-small" style="width: 80px;">
+            <label class="input-label"><%= scope.textSize %></label>
+            <div id="font-settings-size"></div>
+        </td>
+    </tr>
+    <tr>
+        <td class="padding-large" style="padding-right: 10px;">
+            <label class="input-label"><%= scope.textColor %></label>
+            <div id="font-settings-color"></div>
+        </td>
+        <td class="padding-large" colspan="2">
+            <label class="input-label"><%= scope.textUnderline %></label>
+            <div id="font-settings-underline"></div>
+        </td>
+    </tr>
+</table>
+<div class="padding-very-small"><label class="header"><%= scope.textEffects %></label></div>
+<table cols="3" style="width: 100%; table-layout: fixed;" role="presentation">
+    <tr>
+        <td class="padding-small" style="width: 38%;"><div id="font-settings-strike"></div></td>
+        <td class="padding-small"><div id="font-settings-superscript"></div></td>
+        <td class="padding-small"><div id="font-settings-small-caps"></div></td>
+    </tr>
+    <tr>
+        <td class="padding-large"><div id="font-settings-double-strike"></div></td>
+        <td class="padding-large"><div id="font-settings-subscript"></div></td>
+        <td class="padding-large"><div id="font-settings-all-caps"></div></td>
+    </tr>
+</table>
+<div class="padding-very-small"><label class="header"><%= scope.textCharSpacing %></label></div>
+<div class="padding-large">
+    <div style="display: inline-block;">
+        <label class="input-label"><%= scope.textSpacing %></label>
+        <div id="font-settings-spacing"></div>
+    </div>
+    <div class="font-settings-text-only margin-left-15" style="display: inline-block;">
+        <label class="input-label"><%= scope.textPosition %></label>
+        <div id="font-settings-position"></div>
+    </div>
+</div>
+<div class="padding-very-small"><label class="header"><%= scope.textPreview %></label></div>
+<div id="font-settings-preview" style="position: relative; width: 100%; height: 80px; border: 1px solid #cbcbcb; box-sizing: border-box; overflow: hidden;"></div>
+</div>
+</div>
