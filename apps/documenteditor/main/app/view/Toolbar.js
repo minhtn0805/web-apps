@@ -182,6 +182,7 @@ define([
                                 {caption: me.textTabFile, action: 'file', extcls: 'canedit', layoutname: 'toolbar-file', haspanel:false, dataHintTitle: 'F'},
                                 {caption: me.textTabHome, action: 'home', extcls: 'canedit', dataHintTitle: 'H'},
                                 {caption: me.textTabInsert, action: 'ins', extcls: 'canedit', dataHintTitle: 'I'},
+                                {caption: me.textTabDesign, action: 'design', extcls: 'canedit', layoutname: 'toolbar-design', dataHintTitle: 'G'},
                                 {caption: me.textTabLayout, action: 'layout', extcls: 'canedit', layoutname: 'toolbar-layout', dataHintTitle: 'L'},
                                 {caption: me.textTabLinks, action: 'links', extcls: 'canedit', layoutname: 'toolbar-references', dataHintTitle: 'N'}
                                 // undefined, undefined, undefined, undefined,
@@ -279,13 +280,15 @@ define([
 
                     this.btnPaste = new Common.UI.Button({
                         id: 'id-toolbar-btn-paste',
-                        cls: 'btn-toolbar',
+                        cls: 'btn-toolbar x-huge icon-top',
+                        caption: this.capBtnPaste,
                         iconCls: 'toolbar__icon btn-paste',
                         lock: [_set.paragraphLock, _set.headerLock, _set.richEditLock, _set.plainEditLock, _set.previewReviewMode, _set.viewFormMode, _set.lostConnect, _set.disableOnStart, _set.docLockViewIns, _set.docLockCommentsIns, _set.viewMode],
                         dataHint: '1',
                         menu: config.isDesktopApp ? new Common.UI.Menu({items: []}) : false,
                         split: config.isDesktopApp,
-                        dataHintDirection: 'top',
+                        dataHintDirection: 'bottom',
+                        dataHintOffset: 'small',
                         dataHintTitle: 'V'
                     });
                     this.paragraphControls.push(this.btnPaste);
@@ -666,7 +669,7 @@ define([
                             ])
                         }),
                         dataHint: '1',
-                        dataHintDirection: 'top',
+                        dataHintDirection: 'bottom',
                         dataHintOffset: '0, -6'
                     });
                     this.paragraphControls.push(this.btnLineSpace);
@@ -799,7 +802,7 @@ define([
                             ]
                         }),
                         dataHint: '1',
-                        dataHintDirection: 'bottom',
+                        dataHintDirection: 'top',
                         dataHintOffset: '0, -16'
                     });
                     this.toolbarControls.push(this.btnShowHidenChars);
@@ -1579,7 +1582,7 @@ define([
                         lock: [_set.paragraphLock, _set.headerLock, _set.richEditLock, _set.plainEditLock, _set.inChart, _set.inSmartart, _set.inSmartartInternal, _set.previewReviewMode, _set.viewFormMode,
                             _set.lostConnect, _set.disableOnStart, _set.docLockViewText, _set.docLockForms, _set.docLockCommentsText, _set.viewMode],
                         dataHint: '1',
-                        dataHintDirection: 'bottom'
+                        dataHintDirection: 'top'
                     });
                     this.toolbarControls.push(this.btnClearStyle);
 

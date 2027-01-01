@@ -45,6 +45,7 @@ define([
     'core',
     'common/main/lib/component/Window',
     'documenteditor/main/app/view/Toolbar',
+    'documenteditor/main/app/view/GroupCaptions',
     'documenteditor/main/app/controller/PageLayout',
 ], function () {
     'use strict';
@@ -3859,9 +3860,10 @@ define([
 
             me.toolbar.render(_.extend({isCompactView: editmode ? compactview : true}, config));
 
-            var tab = {action: 'review', caption: me.toolbar.textTabCollaboration, dataHintTitle: 'U', layoutname: 'toolbar-collaboration'};
+            var tab = {action: 'review', caption: me.toolbar.textTabReview, dataHintTitle: 'U', layoutname: 'toolbar-collaboration'};
             var $panel = me.application.getController('Common.Controllers.ReviewChanges').createToolbarPanel();
             if ( $panel ) {
+                $panel.find('#btn-change-reject').after($panel.find('#btn-change-prev, #btn-change-next'));
                 me.toolbar.addTab(tab, $panel, 6);
                 me.toolbar.setVisible('review', (config.isEdit || config.canCoAuthoring && config.canComments) && Common.UI.LayoutManager.isElementVisible('toolbar-collaboration') ); // use config.canViewReview in review controller. set visible review tab in view mode only when asc_HaveRevisionsChanges
             }
@@ -3872,16 +3874,8 @@ define([
                 me.toolbar.btnSave.on('disabled', _.bind(me.onBtnChangeState, me, 'save:disabled'));
 
                 if (!config.compactHeader) {
-                    // hide 'print' and 'save' buttons group and next separator
-                    me.toolbar.btnPrint.$el.parents('.group').hide().next().hide();
-
-                    // hide 'undo' and 'redo' buttons and retrieve parent container
-                    var $box = me.toolbar.btnUndo.$el.hide().next().hide().parent();
-
-                    // move 'paste' button to the container instead of 'undo' and 'redo'
-                    me.toolbar.btnPaste.$el.detach().appendTo($box);
-                    me.toolbar.btnPaste.$el.find('button').attr('data-hint-direction', 'bottom');
-                    me.toolbar.btnCopy.$el.removeClass('split');
+                    // 'save', 'print', 'undo' and 'redo' are in the header, so the static panel is not needed
+                    me.toolbar.btnPrint.$el.closest('.panel.static').removeClass('static').hide();
                     me.toolbar.processPanelVisible(null, true);
                 }
 
@@ -3897,12 +3891,22 @@ define([
                 drawtab.setApi(me.api).setMode(config);
                 $panel = drawtab.createToolbarPanel();
                 if ($panel) {
+                    $panel.find('#slot-btn-draw-select').after($panel.find('#slot-btn-draw-eraser'));
                     tab = {action: 'draw', caption: me.toolbar.textTabDraw, extcls: 'canedit', layoutname: 'toolbar-draw', dataHintTitle: 'C'};
                     me.toolbar.addTab(tab, $panel, 2);
                     me.toolbar.setVisible('draw', Common.UI.LayoutManager.isElementVisible('toolbar-draw'));
                     Array.prototype.push.apply(me.toolbar.lockControls, drawtab.getView().getButtons());
                     Array.prototype.push.apply(me.toolbar.paragraphControls, drawtab.getView().getButtons());
                 }
+
+                // place for the mail merge tools: the tab is hidden while it has no buttons
+                tab = {action: 'mailings', caption: me.toolbar.textTabMailings, extcls: 'canedit', layoutname: 'toolbar-mailings', dataHintTitle: 'M'};
+                var $review = me.toolbar.$el.find('#review-changes-panel'),
+                    btnMailMerge = application.getController('Common.Controllers.ReviewChanges').getView().btnMailRecepients;
+                $panel = $('<section id="mailings-panel" class="panel" data-tab="mailings" role="tabpanel" aria-labelledby="mailings"></section>');
+                $review.find('#slot-btn-mailrecepients').closest('.group').appendTo($panel);
+                me.toolbar.addTab(tab, $panel, 6);
+                me.toolbar.setVisible('mailings', !!btnMailMerge && Common.UI.LayoutManager.isElementVisible('toolbar-mailings'));
 
                 tab = {caption: this.toolbar.textTabHeaderFooter, action: 'headerfooter', extcls: config.isEdit ? 'canedit' : '', layoutname: 'toolbar-headerfooter', dataHintTitle: 'D'};
                 var headerfootertab = application.getController('HeaderFooterTab');
@@ -3927,18 +3931,20 @@ define([
                 }
 
                 if ( config.canProtect) {
-                    tab = {action: 'protect', caption: me.toolbar.textTabProtect, layoutname: 'toolbar-protect', dataHintTitle: 'T'};
+                    // protection tools are the last groups of the 'Review' tab
                     $panel = application.getController('Common.Controllers.Protection').createToolbarPanel();
-                    if ($panel) {
+                    if ($panel && Common.UI.LayoutManager.isElementVisible('toolbar-protect')) {
                         const doctabController = application.getController('DocProtection');
                         const doctabView = doctabController.getView('DocProtection');
                         const doctabButtons = doctabView.getButtons();
+                        if (!application.getController('Common.Controllers.Protection').getView().btnProtectForm)
+                            $panel.find('.separator.protect-form').next('.group').addBack().remove();
                         if(doctabButtons.length > 0 && (config.isSignatureSupport || config.isPasswordSupport)) {
                             $panel.append($('<div class="separator long"></div>'));
                         }
                         $panel.append(doctabController.createToolbarPanel());
-                        me.toolbar.addTab(tab, $panel, 7);
-                        me.toolbar.setVisible('protect', Common.UI.LayoutManager.isElementVisible('toolbar-protect'));
+                        !btnMailMerge && $review.append($('<div class="separator long"></div>'));
+                        $review.append($panel.children());
                         Array.prototype.push.apply(me.toolbar.lockControls, doctabButtons);
                     }
                 }
@@ -3974,12 +3980,12 @@ define([
 
             if ( config.isEdit && config.canFeatureContentControl && config.canFeatureForms || config.isRestrictedEdit && config.canFillForms ) {
                 if (config.isFormCreator) {
-                    tab = {caption: config.isRestrictedEdit && config.canFillForms && config.isPDFForm ? me.toolbar.textTabHome : me.textTabForms, action: 'forms', dataHintTitle: 'M'};
+                    tab = {caption: config.isRestrictedEdit && config.canFillForms && config.isPDFForm ? me.toolbar.textTabHome : me.textTabForms, action: 'forms', dataHintTitle: 'O'};
                     var forms = application.getController('FormsTab');
                     forms.setApi(me.api).setConfig({toolbar: me, config: config});
                     $panel = forms.createToolbarPanel();
                     if ($panel) {
-                        me.toolbar.addTab(tab, $panel, 5);
+                        me.toolbar.addTab(tab, $panel, 7);
                         me.toolbar.setVisible('forms', true);
                         Array.prototype.push.apply(me.toolbar.lockControls, forms.getView('FormsTab').getButtons());
                         !compactview && (config.isFormCreator || config.isRestrictedEdit && config.canFillForms) && me.toolbar.setTab('forms');
@@ -3994,11 +4000,13 @@ define([
             $panel = viewtab.createToolbarPanel();
             if ($panel) {
                 const visible = Common.UI.LayoutManager.isElementVisible('toolbar-view');
-                me.toolbar.addTab(tab, $panel, 8);
+                me.toolbar.addTab(tab, $panel, 10);
                 me.toolbar.setVisible('view', visible);
                 !editmode && !compactview && visible && Common.Utils.InternalSettings.set('toolbar-active-tab', 'view'); // need to activate later
             }
             config.isEdit && Array.prototype.push.apply(me.toolbar.lockControls, viewtab.getView('ViewTab').getButtons());
+
+            new DE.Views.GroupCaptions(me.toolbar);
         },
 
         onAppReady: function (config) {

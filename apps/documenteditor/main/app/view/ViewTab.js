@@ -57,6 +57,12 @@ define([
                 '<span class="btn-slot text x-huge" id="slot-btn-select-tool-view"></span>' +
             '</div>' +
             '<div class="separator long"></div>' +
+            '<div class="group small">' +
+                '<div class="elset">' +
+                    '<span class="btn-slot text" id="slot-chk-rulers"></span>' +
+                '</div>' +
+                '<div class="elset"></div>' +
+            '</div>' +
             '<div class="group" data-layout-name="toolbar-view-navigation">' +
                 '<span class="btn-slot text x-huge" id="slot-btn-navigation"></span>' +
             '</div>' +
@@ -106,13 +112,6 @@ define([
                 '<div class="elset">' +
                     '<span class="btn-slot text" id="slot-chk-rightmenu"></span>' +
                 '</div>' +
-            '</div>' +
-            '<div class="separator long separator-rulers"></div>' +
-            '<div class="group small">' +
-                '<div class="elset">' +
-                    '<span class="btn-slot text" id="slot-chk-rulers"></span>' +
-                '</div>' +
-                '<div class="elset"></div>' +
             '</div>' +
             '<div class="separator long macro"></div>' +
             '<div class="group macro">' +
