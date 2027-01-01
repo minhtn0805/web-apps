@@ -17,26 +17,29 @@
             <div class="separator long"></div>
             <div class="group small">
                 <div class="elset">
-                    <span class="btn-slot split" id="slot-btn-copy"></span>
-                    <span class="btn-slot split" id="slot-btn-paste"></span>
+                    <span class="btn-slot" id="slot-btn-undo"></span>
                 </div>
                 <div class="elset">
-                    <span class="btn-slot split" id="slot-btn-undo"></span>
                     <span class="btn-slot" id="slot-btn-redo"></span>
-                </div>
-            </div>
-            <div class="group small">
-                <div class="elset">
-                    <span class="btn-slot" id="slot-btn-cut"></span>
-                </div>
-                <div class="elset">
-                    <span class="btn-slot" id="slot-btn-copystyle"></span>
                 </div>
             </div>
             <div class="separator long"></div>
         </section>
         <section class="box-panels">
             <section class="panel" data-tab="home" role="tabpanel" aria-labelledby="home">
+                <div class="group">
+                    <span class="btn-slot text x-huge" id="slot-btn-paste"></span>
+                </div>
+                <div class="group small">
+                    <div class="elset">
+                        <span class="btn-slot split" id="slot-btn-cut"></span>
+                        <span class="btn-slot" id="slot-btn-copy"></span>
+                    </div>
+                    <div class="elset">
+                        <span class="btn-slot" id="slot-btn-copystyle"></span>
+                    </div>
+                </div>
+                <div class="separator long"></div>
                 <div class="group small">
                     <div class="elset font-attr display-flex-row-center">
                         <span class="btn-slot float-left" id="slot-field-fontname"></span>
@@ -44,17 +47,17 @@
                         <span class="btn-slot margin-left-2" id="slot-btn-incfont"></span>
                         <span class="btn-slot margin-left-2" id="slot-btn-decfont"></span>
                         <span class="btn-slot margin-left-2 split" id="slot-btn-changecase"></span>
+                        <span class="btn-slot margin-left-2" id="slot-btn-clearstyle"></span>
                     </div>
                     <div class="elset font-attr">
                         <span class="btn-slot" id="slot-btn-bold"></span>
                         <span class="btn-slot" id="slot-btn-italic"></span>
                         <span class="btn-slot" id="slot-btn-underline"></span>
                         <span class="btn-slot" id="slot-btn-strikeout"></span>
-                        <span class="btn-slot" id="slot-btn-superscript"></span>
                         <span class="btn-slot" id="slot-btn-subscript"></span>
+                        <span class="btn-slot" id="slot-btn-superscript"></span>
                         <span class="btn-slot split" id="slot-btn-highlight"></span>
                         <span class="btn-slot split" id="slot-btn-fontcolor"></span>
-                        <span class="btn-slot" id="slot-btn-clearstyle"></span>
                     </div>
                 </div>
                 <div class="separator long"></div>
@@ -65,15 +68,15 @@
                         <span class="btn-slot split" id="slot-btn-multilevels"></span>
                         <span class="btn-slot split" id="slot-btn-decoffset"></span>
                         <span class="btn-slot split" id="slot-btn-incoffset"></span>
-                        <span class="btn-slot split" id="slot-btn-linespace"></span>
                         <span class="btn-slot split" id="slot-btn-direction"></span>
+                        <span class="btn-slot split" id="slot-btn-hidenchars"></span>
                     </div>
                     <div class="elset">
                         <span class="btn-slot split" id="<% if (!isRTL) { %>slot-btn-align-left<% } else { %>slot-btn-align-right<% } %>"></span>
                         <span class="btn-slot split" id="slot-btn-align-center"></span>
                         <span class="btn-slot split" id="<% if (!isRTL) { %>slot-btn-align-right<% } else { %>slot-btn-align-left<% } %>"></span>
                         <span class="btn-slot split" id="slot-btn-align-just"></span>
-                        <span class="btn-slot split" id="slot-btn-hidenchars"></span>
+                        <span class="btn-slot split" id="slot-btn-linespace"></span>
                         <span class="btn-slot split" id="slot-btn-paracolor"></span>
                         <span class="btn-slot split" id="slot-btn-borders"></span>
                     </div>
@@ -107,8 +110,12 @@
                 </div>
                 <div class="separator long"></div>
                 <div class="group">
-                    <span class="btn-slot text x-huge slot-comment"></span>
                     <span class="btn-slot text x-huge slot-inshyperlink"></span>
+                    <span class="btn-slot text x-huge" id="slot-btn-bookmarks"></span>
+                </div>
+                <div class="separator long"></div>
+                <div class="group">
+                    <span class="btn-slot text x-huge slot-comment"></span>
                 </div>
                 <div class="separator long"></div>
                 <div class="group">
@@ -118,11 +125,11 @@
                 <div class="separator long"></div>
                 <div class="group">
                     <span class="btn-slot text x-huge" id="slot-btn-instext"></span>
+                    <span class="btn-slot text x-huge slot-insertfield" data-layout-name="toolbar-insert-field"></span>
                     <span class="btn-slot text x-huge" id="slot-btn-instextart"></span>
                     <span class="btn-slot text x-huge" id="slot-btn-dropcap"></span>
                     <span class="btn-slot text x-huge slot-insertdatetime"></span>
                     <span class="btn-slot text x-huge" id="slot-btn-text-from-file" data-layout-name="toolbar-insert-file"></span>
-                    <span class="btn-slot text x-huge slot-insertfield" data-layout-name="toolbar-insert-field"></span>
                 </div>
                 <div class="separator long"></div>
                 <div class="group">
@@ -132,6 +139,16 @@
                 <div class="separator long"></div>
                 <div class="group">
                     <span class="btn-slot text x-huge" id="slot-btn-controls"></span>
+                </div>
+            </section>
+            <section class="panel" data-tab="design" role="tabpanel" aria-labelledby="design">
+                <div class="group">
+                    <span class="btn-slot text x-huge" id="slot-btn-colorschemas"></span>
+                </div>
+                <div class="separator long"></div>
+                <div class="group">
+                    <span class="btn-slot text x-huge" id="slot-btn-watermark"></span>
+                    <span class="btn-slot text x-huge" id="slot-btn-pagecolor" data-layout-name="toolbar-layout-pagecolor"></span>
                 </div>
             </section>
             <section class="panel" data-tab="layout" role="tabpanel" aria-labelledby="layout">
@@ -174,15 +191,6 @@
                     <span class="btn-slot text x-huge" id="slot-img-group"></span>
                     <span class="btn-slot text x-huge" id="slot-shapes-merge"></span>
                 </div>
-                <div class="separator long"></div>
-                <div class="group">
-                    <span class="btn-slot text x-huge" id="slot-btn-watermark"></span>
-                    <span class="btn-slot text x-huge" id="slot-btn-pagecolor" data-layout-name="toolbar-layout-pagecolor"></span>
-                </div>
-                <div class="separator long"></div>
-                <div class="group">
-                    <span class="btn-slot text x-huge" id="slot-btn-colorschemas"></span>
-                </div>
             </section>
             <section class="panel" data-tab="links" role="tabpanel" aria-labelledby="links">
                 <div class="group">
@@ -202,13 +210,7 @@
                 </div>
                 <div class="separator long"></div>
                 <div class="group">
-                    <span class="btn-slot text x-huge slot-inshyperlink"></span>
-                    <span class="btn-slot text x-huge" id="slot-btn-bookmarks"></span>
-                </div>
-                <div class="separator long"></div>
-                <div class="group">
                     <span class="btn-slot text x-huge" id="slot-btn-caption"></span>
-                    <span class="btn-slot text x-huge" id="slot-btn-crossref"></span>
                 </div>
                 <div class="group sheet-views small">
                     <div class="elset">
@@ -217,6 +219,9 @@
                     <div class="elset">
                         <span class="btn-slot text" id="slot-btn-tof-update"></span>
                     </div>
+                </div>
+                <div class="group">
+                    <span class="btn-slot text x-huge" id="slot-btn-crossref"></span>
                 </div>
             </section>
         </section>

@@ -288,3 +288,18 @@
         }
     }
 }
+
+// Word-like layout of the 'Home' tab
+.toolbar {
+    #slot-field-fontname {
+        min-width: 126px;
+    }
+
+    // there is no big 'paste' icon in the sprites, the small one is redrawn here
+    #slot-btn-paste i.btn-paste {
+        @paste-icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20' stroke='%23000' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='m15.5 6.5 1.002.002a1 1 0 0 1 .998 1V17.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V7.504a1 1 0 0 1 1-1h1m7-.004V7a.5.5 0 0 1-.5.5H9a.5.5 0 0 1-.5-.5v-.496m7-.004V6a.5.5 0 0 0-.5-.5H9a.5.5 0 0 0-.5.5v.504m1 7.996h4m-4-3h5'/%3E%3C/svg%3E";
+        background: @icon-normal;
+        -webkit-mask: url("@{paste-icon}") center / 32px 32px no-repeat;
+        mask: url("@{paste-icon}") center / 32px 32px no-repeat;
+    }
+}
