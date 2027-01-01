@@ -1447,6 +1447,7 @@ define([], function () {
                 me._arrSpecialPaste = [];
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.paste] = documentHolder.textPaste;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.sourceformatting] = documentHolder.txtPasteSourceFormat;
+                me._arrSpecialPaste[Asc.c_oSpecialPasteProps.mergeFormatting] = documentHolder.txtPasteMergeFormat;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.keepTextOnly] = documentHolder.txtKeepTextOnly;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.insertAsNestedTable] = documentHolder.textNest;
                 me._arrSpecialPaste[Asc.c_oSpecialPasteProps.overwriteCells] = documentHolder.txtOverwriteCells;
@@ -1556,6 +1557,7 @@ define([], function () {
             me.hkSpecPaste = [];
             me.hkSpecPaste[Asc.c_oSpecialPasteProps.paste] = 'P';
             me.hkSpecPaste[Asc.c_oSpecialPasteProps.sourceformatting] = 'K';
+            me.hkSpecPaste[Asc.c_oSpecialPasteProps.mergeFormatting] = 'M';
             me.hkSpecPaste[Asc.c_oSpecialPasteProps.keepTextOnly] = 'T';
             me.hkSpecPaste[Asc.c_oSpecialPasteProps.insertAsNestedTable] = 'N';
             me.hkSpecPaste[Asc.c_oSpecialPasteProps.overwriteCells] = 'O';
