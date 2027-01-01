@@ -47,6 +47,8 @@ define([
 
     // must be equal to @group-captions-height in app.less
     var HEIGHT = 12,
+        GAP = 8, // the smallest distance between two names
+        EDGE = 6, // the smallest distance to the edge of the toolbar
         settings = Common.Utils.InternalSettings;
 
     settings.set('toolbar-height-captions', HEIGHT);
@@ -152,17 +154,52 @@ define([
                     }
                 });
             }
+            runs.sort(function (a, b) { return a.left - b.left; }); // the order is reversed in RTL
+
             $box.empty().append(_.map(runs, function (run) {
-                return $('<span></span>').text(run.caption).css('max-width', run.right - run.left + 16);
+                return $('<span></span>').text(run.caption);
             }));
-            // a name can be a little wider than its group
-            var width = $box[0].offsetWidth;
-            _.map($box.children(), function (el, i) {
-                var left = (runs[i].left + runs[i].right - el.offsetWidth) / 2;
-                return [el, Math.max(6, Math.min(left, width - el.offsetWidth - 6))];
-            }).forEach(function (item) {
-                item[0].style.left = item[1] + 'px';
+
+            var spans = $box.children().toArray(),
+                width = $box[0].offsetWidth;
+            if (!place(spans, runs, width)) {
+                // no room for the full names: cut the names which are wider than their groups
+                _.each(spans, function (el, i) {
+                    el.style.maxWidth = Math.max(0, runs[i].right - runs[i].left) + 'px';
+                });
+                place(spans, runs, width);
+            }
+        }
+
+        // Puts every name under the center of its group. A name can be wider than its group,
+        // the names which would overlap are moved apart by the smallest possible distance.
+        function place(spans, runs, width) {
+            var offset = 0,
+                offsets = [],
+                blocks = []; // names which touch each other and are moved together
+            _.each(spans, function (el, i) {
+                var elwidth = Math.ceil(el.getBoundingClientRect().width),
+                    block = {pos: (runs[i].left + runs[i].right - elwidth) / 2 - offset, count: 1},
+                    prev;
+                offsets.push(offset);
+                offset += elwidth + GAP;
+                while ((prev = blocks[blocks.length - 1]) && prev.pos > block.pos) {
+                    blocks.pop();
+                    block.pos = (prev.pos * prev.count + block.pos * block.count) / (prev.count + block.count);
+                    block.count += prev.count;
+                }
+                blocks.push(block);
             });
+
+            var max = width - EDGE - (offset - GAP),
+                i = 0;
+            _.each(blocks, function (block) {
+                var pos = Math.max(EDGE, Math.min(block.pos, max));
+                for (var end = i + block.count; i < end; i++) {
+                    spans[i].style.left = Math.round(pos + offsets[i]) + 'px';
+                }
+            });
+            return max >= EDGE;
         }
 
         function requestUpdate() {
