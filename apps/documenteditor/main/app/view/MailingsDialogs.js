@@ -35,7 +35,7 @@
 /**
  *  MailingsDialogs.js
  *
- *  Dialogs of the 'Mailings' tab: a sheet of a list, a condition and a range of recipients
+ *  Dialogs of the 'Mailings' tab: a sheet of a list, recipients, a condition and a range of recipients
  *
  */
 define([], function () {
@@ -131,6 +131,273 @@ define([], function () {
         textTitle: 'Select Sheet',
         textSheet: 'Sheet with the list of recipients'
     }, DE.Views.MailingsSheetDialog || {}));
+
+    // options.recipients - see asc_GetMailMergeRecipients, options.select(settings) returns indexes of the filtered and sorted rows
+    DE.Views.MailingsRecipientsDialog = BaseDialog.extend(_.extend({
+        ROW_HEIGHT: 24,
+        CONDITIONS: 2,
+
+        initialize: function (options) {
+            BaseDialog.prototype.initialize.call(this, _.extend({title: this.textTitle, width: 660}, options));
+        },
+
+        getContent: function () {
+            var border = '1px solid var(--border-regular-control, #c0c0c0)',
+                content = '<div class="input-row"><label>' + this.textFilter + '</label></div>';
+            for (var i = 1; i <= this.CONDITIONS; i++) {
+                content += '<div style="display: flex; margin-bottom: 6px;">' +
+                    '<div style="width: 76px; margin-right: 6px;"><div id="mailings-dlg-filter-join' + i + '"></div></div>' +
+                    '<div id="mailings-dlg-filter-field' + i + '" style="flex: 1 1 0; min-width: 0;"></div>' +
+                    '<div id="mailings-dlg-filter-operator' + i + '" style="width: 160px; margin: 0 6px;"></div>' +
+                    '<div id="mailings-dlg-filter-value' + i + '" style="flex: 1 1 0; min-width: 0;"></div>' +
+                '</div>';
+            }
+            return content +
+                '<div class="input-row" style="margin-top: 10px;"><label>' + this.textRecipients + '</label></div>' +
+                '<div id="mailings-dlg-recipients" tabindex="0" role="grid" style="height: 290px; overflow: auto; border: ' + border + '; outline-offset: -1px;">' +
+                    '<table style="border-collapse: separate; border-spacing: 0; min-width: 100%;"><thead></thead><tbody></tbody></table>' +
+                '</div>' +
+                '<div style="margin: 6px 0 10px;"><label id="mailings-dlg-count"></label></div>';
+        },
+
+        createControls: function ($window) {
+            var me = this,
+                recipients = this.options.recipients,
+                fields = [{displayValue: this.textNoFilter, value: -1}].concat(_.map(recipients.names, function (name, index) {
+                    return {displayValue: name, value: index};
+                })),
+                operators = [
+                    {displayValue: this.textEqual, value: '='},
+                    {displayValue: this.textNotEqual, value: '<>'},
+                    {displayValue: this.textContains, value: 'contains'},
+                    {displayValue: this.textNotContains, value: 'notContains'},
+                    {displayValue: this.textLess, value: '<'},
+                    {displayValue: this.textGreater, value: '>'},
+                    {displayValue: this.textLessEqual, value: '<='},
+                    {displayValue: this.textGreaterEqual, value: '>='},
+                    {displayValue: this.textEmpty, value: 'empty'},
+                    {displayValue: this.textNotEmpty, value: 'notEmpty'}
+                ],
+                update = _.bind(this.updateRows, this);
+
+            this.sort = recipients.sort;
+            this.excluded = {};
+            _.each(recipients.excluded, function (index) {
+                me.excluded[index] = true;
+            });
+            this.current = 0;
+            this.controls = [];
+            this.filters = [];
+            for (var i = 1; i <= this.CONDITIONS; i++) {
+                var condition = recipients.conditions[i - 1],
+                    field = condition ? _.indexOf(recipients.names, condition.name) : -1,
+                    filter = {};
+                if (i > 1) {
+                    this.cmbJoin = createCombo($window.find('#mailings-dlg-filter-join' + i), [
+                        {displayValue: this.textAnd, value: false},
+                        {displayValue: this.textOr, value: true}
+                    ], recipients.isAny);
+                    this.cmbJoin.on('selected', update);
+                    this.controls.push(this.cmbJoin);
+                }
+                filter.cmbField = createCombo($window.find('#mailings-dlg-filter-field' + i), fields, field);
+                filter.cmbOperator = createCombo($window.find('#mailings-dlg-filter-operator' + i), operators, condition ? condition.operator : '=');
+                filter.txtValue = new Common.UI.InputField({
+                    el: $window.find('#mailings-dlg-filter-value' + i),
+                    allowBlank: true,
+                    validateOnBlur: false,
+                    style: 'width: 100%;',
+                    ariaLabel: this.textValue,
+                    value: condition ? condition.value : ''
+                });
+                filter.cmbField.on('selected', update);
+                filter.cmbOperator.on('selected', update);
+                // The event is also needed for texts which are changed without the keyboard
+                filter.txtValue._input.on('input', update);
+                this.filters.push(filter);
+                this.controls.push(filter.cmbField, filter.cmbOperator, filter.txtValue);
+            }
+
+            this.$list = $window.find('#mailings-dlg-recipients');
+            this.$head = this.$list.find('thead');
+            this.$body = this.$list.find('tbody');
+            this.$count = $window.find('#mailings-dlg-count');
+            this.$list.on('scroll', _.bind(this.renderRows, this))
+                .on('keydown', _.bind(this.onListKeyDown, this))
+                .on('click', 'th[data-column]', function () {
+                    me.onSort(recipients.names[$(this).attr('data-column')]);
+                })
+                .on('click', 'th:not([data-column])', _.bind(this.toggleAll, this))
+                .on('click', 'tbody tr[data-pos]', function () {
+                    me.current = +$(this).attr('data-pos');
+                    me.toggleRow(me.current);
+                });
+            this.updateRows();
+        },
+
+        getFocusedComponents: function () {
+            return this.controls.concat([{cmp: this.$list, selector: '#mailings-dlg-recipients'}], this.getFooterButtons());
+        },
+
+        getConditions: function () {
+            var names = this.options.recipients.names;
+            return _.map(_.filter(this.filters, function (filter) {
+                var operator = filter.cmbOperator.getValue();
+                // A condition without a value isn't typed yet
+                return filter.cmbField.getValue() !== -1 && (operator === 'empty' || operator === 'notEmpty' || filter.txtValue.getValue().trim());
+            }), function (filter) {
+                return {name: names[filter.cmbField.getValue()], operator: filter.cmbOperator.getValue(), value: filter.txtValue.getValue().trim()};
+            });
+        },
+
+        getSettings: function () {
+            return {
+                conditions: this.getConditions(),
+                isAny: this.cmbJoin.getValue(),
+                sort: this.sort,
+                excluded: _.map(_.keys(this.excluded), Number)
+            };
+        },
+
+        updateRows: function () {
+            _.each(this.filters, function (filter) {
+                var operator = filter.cmbOperator.getValue(),
+                    isOff = filter.cmbField.getValue() === -1;
+                filter.cmbOperator.setDisabled(isOff);
+                filter.txtValue.setDisabled(isOff || operator === 'empty' || operator === 'notEmpty');
+            });
+            this.cmbJoin.setDisabled(_.some(this.filters, function (filter) {
+                return filter.cmbField.getValue() === -1;
+            }));
+
+            this.rows = this.options.select(this.getSettings());
+            this.current = Math.max(0, Math.min(this.current, this.rows.length - 1));
+            this.renderHead();
+            this.renderRows();
+        },
+
+        getCheckBox: function (state) {
+            return '<input type="checkbox" tabindex="-1" style="pointer-events: none; margin: 0; vertical-align: middle;"' + (state ? ' checked' : '') + '>';
+        },
+
+        getSelectedCount: function () {
+            return _.filter(this.rows, function (index) {
+                return !this.excluded[index];
+            }, this).length;
+        },
+
+        renderHead: function () {
+            var style = 'position: sticky; top: 0; z-index: 1; height: ' + this.ROW_HEIGHT + 'px; padding: 0 8px; text-align: left; white-space: nowrap; cursor: pointer; ' +
+                    'background: var(--background-toolbar, #f7f7f7); border-bottom: 1px solid var(--border-regular-control, #c0c0c0);',
+                sort = this.sort[0],
+                count = this.getSelectedCount();
+            this.$head.html('<tr><th style="' + style + '">' + this.getCheckBox(count && count === this.rows.length) + '</th>' + _.map(this.options.recipients.names, function (name, index) {
+                var isSorted = sort && sort.name === name;
+                return '<th data-column="' + index + '" style="' + style + '"' + (isSorted ? ' aria-sort="' + (sort.isDescending ? 'descending' : 'ascending') + '"' : '') + '>' +
+                    Common.Utils.String.htmlEncode(name) + (isSorted ? (sort.isDescending ? ' &#9660;' : ' &#9650;') : '') + '</th>';
+            }).join('') + '</tr>');
+            this.$head.find('input').prop('indeterminate', count > 0 && count < this.rows.length);
+            this.$count.text(this.textCount.replace('%1', count).replace('%2', this.options.recipients.rows.length));
+        },
+
+        // Only visible rows are rendered, because a list can be long
+        renderRows: function () {
+            var recipients = this.options.recipients,
+                height = this.ROW_HEIGHT,
+                first = Math.max(0, Math.floor(this.$list.scrollTop() / height) - 5),
+                last = Math.min(this.rows.length, first + Math.ceil(this.$list.height() / height) + 10),
+                getSpace = function (count) {
+                    return count > 0 ? '<tr><td style="padding: 0; height: ' + count * height + 'px;" colspan="' + (recipients.names.length + 1) + '"></td></tr>' : '';
+                },
+                html = getSpace(first);
+            for (var pos = first; pos < last; pos++) {
+                var index = this.rows[pos],
+                    isExcluded = !!this.excluded[index];
+                html += '<tr data-pos="' + pos + '" role="row" aria-selected="' + !isExcluded + '" style="cursor: pointer;' +
+                    (isExcluded ? ' opacity: 0.5;' : '') + (pos === this.current ? ' background: var(--highlight-button-hover, #e0e0e0);' : '') + '">' +
+                    '<td style="height: ' + height + 'px; padding: 0 8px;">' + this.getCheckBox(!isExcluded) + '</td>' +
+                    _.map(recipients.names, function (name, column) {
+                        return '<td style="height: ' + height + 'px; padding: 0 8px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis;">' +
+                            Common.Utils.String.htmlEncode(recipients.rows[index][column] || '') + '</td>';
+                    }).join('') + '</tr>';
+            }
+            this.$body.html(html + getSpace(this.rows.length - last));
+        },
+
+        toggleRow: function (pos) {
+            var index = this.rows[pos];
+            if (index === undefined) return;
+
+            if (this.excluded[index])
+                delete this.excluded[index];
+            else
+                this.excluded[index] = true;
+            this.renderHead();
+            this.renderRows();
+        },
+
+        toggleAll: function () {
+            var isExclude = this.getSelectedCount() === this.rows.length;
+            _.each(this.rows, function (index) {
+                if (isExclude)
+                    this.excluded[index] = true;
+                else
+                    delete this.excluded[index];
+            }, this);
+            this.renderHead();
+            this.renderRows();
+        },
+
+        // Ascending, descending, as in the file. The previous column is used for the same values
+        onSort: function (name) {
+            var sort = this.sort[0],
+                other = _.filter(this.sort, function (item) { return item.name !== name; });
+            if (!sort || sort.name !== name)
+                this.sort = [{name: name, isDescending: false}].concat(other).slice(0, 3);
+            else if (!sort.isDescending)
+                this.sort = [{name: name, isDescending: true}].concat(other);
+            else
+                this.sort = [];
+            this.updateRows();
+        },
+
+        onListKeyDown: function (e) {
+            var page = Math.floor(this.$list.height() / this.ROW_HEIGHT) - 2,
+                shift = {38: -1, 40: 1, 33: -page, 34: page, 36: -this.rows.length, 35: this.rows.length}[e.keyCode];
+            if (e.keyCode === Common.UI.Keys.SPACE) {
+                this.toggleRow(this.current);
+            } else if (shift) {
+                this.current = Math.max(0, Math.min(this.current + shift, this.rows.length - 1));
+                var top = this.current * this.ROW_HEIGHT,
+                    bottom = top + 2 * this.ROW_HEIGHT - this.$list[0].clientHeight;
+                this.$list.scrollTop(Math.max(bottom, Math.min(top, this.$list.scrollTop())));
+                this.renderRows();
+            } else {
+                return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+        },
+
+        textTitle: 'Recipients',
+        textFilter: 'Show only recipients which match',
+        textRecipients: 'Uncheck recipients who don\'t need a letter. Click a column title to sort',
+        textCount: 'Selected recipients: %1 of %2',
+        textNoFilter: '(No filter)',
+        textAnd: 'and',
+        textOr: 'or',
+        textValue: 'Value',
+        textEqual: 'equal to',
+        textNotEqual: 'not equal to',
+        textContains: 'contains',
+        textNotContains: 'does not contain',
+        textLess: 'less than',
+        textGreater: 'greater than',
+        textLessEqual: 'less than or equal',
+        textGreaterEqual: 'greater than or equal',
+        textEmpty: 'is empty',
+        textNotEmpty: 'is not empty'
+    }, DE.Views.MailingsRecipientsDialog || {}));
 
     DE.Views.MailingsConditionDialog = BaseDialog.extend(_.extend({
         initialize: function (options) {
