@@ -1489,6 +1489,8 @@
   "DE.Controllers.LeftMenu.warnReplaceString": "{0} không phải là ký tự đặc biệt hợp lệ cho ô thay thế.",
   "DE.Controllers.Mailings.errorLoad": "Không đọc được danh sách. Hãy kiểm tra tệp không đặt mật khẩu và hàng đầu tiên là tên các cột.",
   "DE.Controllers.Mailings.textFileName": "Thư đã trộn",
+  "DE.Controllers.Mailings.textLostList": "Không tìm thấy danh sách người nhận \"%1\" của tài liệu này. Bạn có muốn chọn lại không?",
+  "DE.Controllers.Mailings.textNetworkList": "Danh sách người nhận \"%1\" của tài liệu này nằm trên mạng. Bạn có muốn mở không?",
   "DE.Controllers.Mailings.warnUnknownFields": "Danh sách không có cột cho các trường: %1.<br>Các trường này sẽ được giữ nguyên. Bạn có muốn tiếp tục không?",
   "DE.Controllers.Main.applyChangesTextText": "Đang tải các thay đổi...",
   "DE.Controllers.Main.applyChangesTitleText": "Đang tải thay đổi",

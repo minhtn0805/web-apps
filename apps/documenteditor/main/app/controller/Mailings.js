@@ -105,12 +105,42 @@ define([
             api.asc_registerCallback('asc_onEndPreviewMailMergeResult', _.bind(this.onEndPreview, this));
             api.asc_registerCallback('asc_onMailMergeSelectSheet', _.bind(this.onSelectSheet, this));
             api.asc_registerCallback('asc_onMailMergeLoadError', _.bind(this.onLoadError, this));
+            api.asc_registerCallback('asc_onMailMergeLinkLost', _.bind(this.onLinkLost, this));
 
             // Numbers and dates of the list have the same format as in a spreadsheet
             if (/^vi/i.test(Common.Locale.getCurrentLanguage() || '') || /vn$/i.test(mode.location || mode.region || ''))
                 api.asc_SetMailMergeLanguage(0x042A);
 
             toolbar.setVisible('mailings', true);
+            this.restoreList();
+        },
+
+        // The list of the last session
+        restoreList: function() {
+            var link = this.api.asc_GetMailMergeLink();
+            if (!link) return;
+
+            if (link.isNetwork)
+                this.askList(this.textNetworkList, link.fileName, this.api.asc_RestoreMailMerge);
+            else
+                this.api.asc_RestoreMailMerge();
+        },
+
+        onLinkLost: function(fileName) {
+            this.askList(this.textLostList, fileName, this.api.asc_StartMailMerge);
+        },
+
+        askList: function(msg, fileName, callback) {
+            var me = this;
+            Common.UI.warning({
+                width: 450,
+                msg: msg.replace('%1', function() { return Common.Utils.String.htmlEncode(fileName); }),
+                buttons: ['yes', 'no'],
+                primary: 'yes',
+                callback: function(button) {
+                    button === 'yes' ? _.defer(function() { callback.call(me.api); }) : me.endEdit();
+                }
+            });
         },
 
         updateState: function() {
@@ -271,6 +301,8 @@ define([
 
         errorLoad: 'The list can\'t be read. Check that the file isn\'t protected with a password, and its first row has names of columns.',
         warnUnknownFields: 'The list has no columns for these fields: %1.<br>They will be left as is. Do you want to continue?',
-        textFileName: 'Merged letters'
+        textFileName: 'Merged letters',
+        textLostList: 'The list of recipients "%1" of this document isn\'t found. Do you want to select it again?',
+        textNetworkList: 'The list of recipients "%1" of this document is on a network. Do you want to open it?'
     }, DE.Controllers.Mailings || {}));
 });
