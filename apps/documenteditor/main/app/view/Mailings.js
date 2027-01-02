@@ -55,6 +55,7 @@ define([
         template: _.template(
             '<div class="group" data-group-caption="<%- scope.textGroupStart %>">' +
                 '<span class="btn-slot text x-huge" id="slot-btn-mailings-list"></span>' +
+                '<span class="btn-slot text x-huge" id="slot-btn-mailings-recipients"></span>' +
             '</div>' +
             '<div class="separator long"></div>' +
             '<div class="group" data-group-caption="<%- scope.textGroupFields %>">' +
@@ -92,6 +93,7 @@ define([
                 navLock = editLock.concat([_own.noRecords, _own.noPreview]);
 
             this.btnList = this.createBigButton('btn-mailmerge', this.capList, editLock, 'S');
+            this.btnRecipients = this.createBigButton('btn-checkbox', this.capRecipients, editLock.concat([_own.noList]), 'R');
             this.btnField = this.createBigButton('btn-text-field', this.capField, insertLock, 'I', {
                 menu: new Common.UI.Menu({
                     cls: 'shifted-right',
@@ -157,6 +159,7 @@ define([
         render: function ($panel) {
             $panel.empty().append(this.template({scope: this}));
             this.btnList.render($panel.find('#slot-btn-mailings-list'));
+            this.btnRecipients.render($panel.find('#slot-btn-mailings-recipients'));
             this.btnField.render($panel.find('#slot-btn-mailings-field'));
             this.btnCondition.render($panel.find('#slot-btn-mailings-condition'));
             this.btnPreview.render($panel.find('#slot-btn-mailings-preview'));
@@ -169,6 +172,7 @@ define([
             this.lblCount = $panel.find('#slot-lbl-mailings-count');
 
             this.btnList.updateHint(this.tipList);
+            this.btnRecipients.updateHint(this.tipRecipients);
             this.btnField.updateHint(this.tipField);
             this.btnCondition.updateHint(this.tipCondition);
             this.btnPreview.updateHint(this.tipPreview);
@@ -177,16 +181,16 @@ define([
             this.btnNext.updateHint(this.tipNext);
             this.btnLast.updateHint(this.tipLast);
             this.btnMerge.updateHint(this.tipMerge);
-            this.setRecordsCount(0);
+            this.setRecordsCount(0, 0);
             return this;
         },
 
         getButtons: function () {
-            return [this.btnList, this.btnField, this.btnCondition, this.btnPreview, this.btnFirst, this.btnPrev, this.txtRecord, this.btnNext, this.btnLast, this.btnMerge];
+            return [this.btnList, this.btnRecipients, this.btnField, this.btnCondition, this.btnPreview, this.btnFirst, this.btnPrev, this.txtRecord, this.btnNext, this.btnLast, this.btnMerge];
         },
 
-        setRecordsCount: function (count) {
-            this.lblCount.text(count ? this.textRecords.replace('%1', count) : this.textNoRecords);
+        setRecordsCount: function (count, total) {
+            this.lblCount.text(total ? this.textRecords.replace('%1', count === total ? count : count + ' / ' + total) : this.textNoRecords);
         },
 
         setFields: function (names, callback) {
@@ -207,11 +211,13 @@ define([
         textGroupPreview: 'Preview',
         textGroupFinish: 'Finish',
         capList: 'Select List',
+        capRecipients: 'Edit Recipients',
         capField: 'Insert Field',
         capCondition: 'If... Then',
         capPreview: 'Preview Results',
         capMerge: 'Finish & Merge',
         tipList: 'Select a list of recipients from an Excel or CSV file on this computer',
+        tipRecipients: 'Filter and sort the list, exclude recipients',
         tipField: 'Insert a column of the list',
         tipCondition: 'Insert a text which depends on a column, for example Mr. or Mrs.',
         tipPreview: 'Show values of the list instead of the fields',

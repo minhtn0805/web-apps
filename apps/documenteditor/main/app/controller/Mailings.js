@@ -82,6 +82,7 @@ define([
             this.view = new DE.Views.Mailings();
             this.view.render($panel);
             this.view.btnList.on('click', _.bind(this.onSelectList, this));
+            this.view.btnRecipients.on('click', _.bind(this.onEditRecipients, this));
             this.view.btnCondition.on('click', _.bind(this.onInsertCondition, this));
             this.view.btnPreview.on('click', _.bind(this.onPreview, this));
             this.view.btnFirst.on('click', _.bind(function() { this.showRecord(0); }, this));
@@ -105,12 +106,44 @@ define([
             api.asc_registerCallback('asc_onEndPreviewMailMergeResult', _.bind(this.onEndPreview, this));
             api.asc_registerCallback('asc_onMailMergeSelectSheet', _.bind(this.onSelectSheet, this));
             api.asc_registerCallback('asc_onMailMergeLoadError', _.bind(this.onLoadError, this));
+            api.asc_registerCallback('asc_onMailMergeRecipientsChanged', _.bind(this.onRecipientsChanged, this));
+            api.asc_registerCallback('asc_onMailMergeEmpty', _.bind(this.onMergeEmpty, this));
+            api.asc_registerCallback('asc_onMailMergeLinkLost', _.bind(this.onLinkLost, this));
 
             // Numbers and dates of the list have the same format as in a spreadsheet
             if (/^vi/i.test(Common.Locale.getCurrentLanguage() || '') || /vn$/i.test(mode.location || mode.region || ''))
                 api.asc_SetMailMergeLanguage(0x042A);
 
             toolbar.setVisible('mailings', true);
+            this.restoreList();
+        },
+
+        // The list of the last session
+        restoreList: function() {
+            var link = this.api.asc_GetMailMergeLink();
+            if (!link) return;
+
+            if (link.isNetwork)
+                this.askList(this.textNetworkList, link.fileName, this.api.asc_RestoreMailMerge);
+            else
+                this.api.asc_RestoreMailMerge();
+        },
+
+        onLinkLost: function(fileName) {
+            this.askList(this.textLostList, fileName, this.api.asc_StartMailMerge);
+        },
+
+        askList: function(msg, fileName, callback) {
+            var me = this;
+            Common.UI.warning({
+                width: 450,
+                msg: msg.replace('%1', function() { return Common.Utils.String.htmlEncode(fileName); }),
+                buttons: ['yes', 'no'],
+                primary: 'yes',
+                callback: function(button) {
+                    button === 'yes' ? _.defer(function() { callback.call(me.api); }) : me.endEdit();
+                }
+            });
         },
 
         updateState: function() {
@@ -160,10 +193,42 @@ define([
             this.count = this.api.asc_GetReceptionsCount();
             this.current = 0;
             this.isPreview = false;
-            this.view.setRecordsCount(this.count);
+            this.view.setRecordsCount(this.count, this.api.asc_GetMailMergeTotalCount());
             this.view.setFields(this.names, _.bind(this.onInsertField, this));
             this.updateState();
             this.endEdit();
+        },
+
+        onEditRecipients: function() {
+            if (!Common.Utils.checkComponentLoaded(DE.Views.MailingsRecipientsDialog)) return;
+
+            var me = this;
+            (new DE.Views.MailingsRecipientsDialog({
+                recipients: this.api.asc_GetMailMergeRecipients(),
+                select: _.bind(this.api.asc_SelectMailMergeRecipients, this.api),
+                handler: function(result, value) {
+                    if (result === 'ok') {
+                        me.endPreview();
+                        me.api.asc_SetMailMergeRecipients(value);
+                    }
+                    me.endEdit();
+                }
+            })).show();
+        },
+
+        onRecipientsChanged: function(count) {
+            Common.UI.warning({
+                width: 450,
+                msg: this.warnRecipientsChanged.replace('%1', count),
+                callback: _.bind(this.endEdit, this)
+            });
+        },
+
+        onMergeEmpty: function() {
+            Common.UI.warning({
+                msg: this.warnEmpty,
+                callback: _.bind(this.endEdit, this)
+            });
         },
 
         onInsertField: function(name) {
@@ -271,6 +336,10 @@ define([
 
         errorLoad: 'The list can\'t be read. Check that the file isn\'t protected with a password, and its first row has names of columns.',
         warnUnknownFields: 'The list has no columns for these fields: %1.<br>They will be left as is. Do you want to continue?',
-        textFileName: 'Merged letters'
+        warnEmpty: 'There are no letters to merge: all the recipients are skipped by the conditions of the document.',
+        warnRecipientsChanged: 'The list of recipients has been changed. Excluded rows which aren\'t found anymore: %1. Check the recipients before the merge.',
+        textFileName: 'Merged letters',
+        textLostList: 'The list of recipients "%1" of this document isn\'t found. Do you want to select it again?',
+        textNetworkList: 'The list of recipients "%1" of this document is on a network. Do you want to open it?'
     }, DE.Controllers.Mailings || {}));
 });
