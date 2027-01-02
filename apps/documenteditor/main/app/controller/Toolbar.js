@@ -522,6 +522,7 @@ define([
                 this.api.asc_registerCallback('asc_onChangeSdtGlobalSettings', _.bind(this.onChangeSdtGlobalSettings, this));
                 this.api.asc_registerCallback('asc_onTextLanguage',         _.bind(this.onTextLanguage, this));
                 Common.NotificationCenter.on('fonts:change',                _.bind(this.onApiChangeFont, this));
+                Common.NotificationCenter.on({'modal:close': _.bind(this.onModalClose, this), 'modal:hide': _.bind(this.onModalClose, this)});
                 this.api.asc_registerCallback('asc_onTableDrawModeChanged', _.bind(this.onTableDraw, this));
                 this.api.asc_registerCallback('asc_onTableEraseModeChanged', _.bind(this.onTableErase, this));
                 Common.NotificationCenter.on('storage:image-load', _.bind(this.openImageFromStorage, this));
@@ -580,7 +581,16 @@ define([
         },
 
         onApiChangeFont: function(font) {
-            !Common.Utils.ModalWindow.isVisible() && this.toolbar.cmbFontName.onApiChangeFont(font);
+            // the font name isn't updated under a modal window, so keep the last one until the window is closed
+            this._state.delayedFont = Common.Utils.ModalWindow.isVisible() ? font : undefined;
+            !this._state.delayedFont && this.toolbar.cmbFontName.onApiChangeFont(font);
+        },
+
+        onModalClose: function() {
+            var me = this;
+            this._state.delayedFont && _.defer(function() {
+                me._state.delayedFont && me.onApiChangeFont(me._state.delayedFont);
+            });
         },
 
         onApiFontSize: function(size) {
