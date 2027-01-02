@@ -69,6 +69,9 @@ define([
                 !api || !api.asc_MailMergeToNewDocument || !$panel.length || !Common.UI.LayoutManager.isElementVisible('toolbar-mailings'))
                 return;
 
+            // The result of a merge isn't saved yet
+            api.asc_CheckMailMergeResult();
+
             this.api = api;
             this.toolbar = toolbar;
             this.names = [];
@@ -175,6 +178,7 @@ define([
             var me = this;
             (new DE.Views.MailingsConditionDialog({
                 names: this.names,
+                getValues: _.bind(this.api.asc_GetMailMergeFieldValues, this.api),
                 handler: function(result, value) {
                     if (result === 'ok') {
                         me.endPreview();
