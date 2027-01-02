@@ -206,14 +206,20 @@ define([], function () {
                     el: $window.find('#mailings-dlg-filter-value' + i),
                     allowBlank: true,
                     validateOnBlur: false,
+                    // Without it getValue() returns the old text until the field loses the focus
+                    validateOnChange: true,
                     style: 'width: 100%;',
                     ariaLabel: this.textValue,
                     value: condition ? condition.value : ''
                 });
                 filter.cmbField.on('selected', update);
                 filter.cmbOperator.on('selected', update);
-                // The event is also needed for texts which are changed without the keyboard
-                filter.txtValue._input.on('input', update);
+                filter.txtValue.on('changing', update);
+                // A text can be set without the 'input' event. Don't render the list again if nothing is changed,
+                // or a click on a row is lost when the field loses the focus
+                filter.txtValue.on('changed:after', function (input, newValue, oldValue) {
+                    newValue !== oldValue && update();
+                });
                 this.filters.push(filter);
                 this.controls.push(filter.cmbField, filter.cmbOperator, filter.txtValue);
             }
