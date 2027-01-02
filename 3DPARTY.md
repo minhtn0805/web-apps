@@ -16,4 +16,4 @@
 * XRegExp 3.0.0 ([MIT License](https://github.com/slevithan/xregexp/blob/master/LICENSE))
 * MobX 6.13.6 ([MIT License](https://github.com/mobxjs/mobx/blob/main/LICENSE))
 * SVG sprite loader 6.0.11 ([MIT License](https://github.com/JetBrains/svg-sprite-loader/blob/master/LICENSE))
-
+* Fluent UI System Icons 1.1.348 ([MIT License](https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE)), a part of the toolbar icons in `apps/*/main/resources/img/toolbar/v2`

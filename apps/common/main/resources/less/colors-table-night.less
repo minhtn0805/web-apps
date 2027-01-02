@@ -2,6 +2,23 @@
 
 :root {
     .theme-night {
+        // Trang Viet palette: the tokens are redefined for this theme only
+        @neutral-550: #64706E;
+        @neutral-600: #4A5452;
+        @neutral-700: #333B3A;
+        @neutral-900: #1E2423;
+
+        @blue-50: #E6F3F1;
+        @blue-100: #CFE7E4;
+        @blue-200: #A6E0DA;
+        @blue-300: #7FD1C8;
+        @blue-400: #4DB8AE;
+        @blue-500: #2A9A92;
+        @blue-600: #1B7F79;
+        @blue-700: #0F5F5B;
+        @blue-800: #0D4744;
+        @blue-900: #0D3230;
+
         //--toolbar-header-document: @neutral-900;
         --toolbar-header-document: @neutral-900;
         --toolbar-header-spreadsheet: @neutral-900;
@@ -20,8 +37,8 @@
         --background-toolbar-tab: @neutral-700;
         --background-statusbar: @neutral-700;
         --background-toolbar-additional: @neutral-700;
-        --background-primary-dialog-button: @blue-400;
-        --background-accent-button: @blue-400;
+        --background-primary-dialog-button: #0F7A75;
+        --background-accent-button: #0F7A75;
         --background-notification-popover: @blue-900;
         --background-notification-badge: @yellow-200;
         --background-scrim: @alpha-700;
@@ -34,13 +51,13 @@
         --background-pane-additional: @neutral-900;
 
         --highlight-button-hover: @neutral-600;
-        --highlight-button-pressed: @neutral-550;
-        --highlight-button-pressed-hover: @neutral-500;
-        --highlight-primary-dialog-button-hover: @blue-500;
-        --highlight-primary-dialog-button-pressed: @blue-600;
+        --highlight-button-pressed: #2B5551;
+        --highlight-button-pressed-hover: #336560;
+        --highlight-primary-dialog-button-hover: #0D6B66;
+        --highlight-primary-dialog-button-pressed: #0B5C58;
         --highlight-header-button-hover: @alpha-100;
         --highlight-header-button-pressed: @alpha-200;
-        --highlight-text-select: @blue-500;
+        --highlight-text-select: @blue-600;
         --highlight-fill-button-hover: @yellow-100;
         --highlight-fill-button-pressed: @yellow-300;
         --highlight-comment-hover: @alpha-100;
@@ -81,13 +98,13 @@
         --icon-red: @red-300;
         --icon-success: @green-400;
 
-        --highlight-header-tab-underline-document: @neutral-150;
+        --highlight-header-tab-underline-document: @blue-300;
         --highlight-header-tab-underline-spreadsheet: @neutral-150;
         --highlight-header-tab-underline-presentation: @neutral-150;
         --highlight-header-tab-underline-pdf: @neutral-150;
         --highlight-header-tab-underline-visio: @neutral-150;
 
-        --highlight-toolbar-tab-underline-document: @neutral-150;
+        --highlight-toolbar-tab-underline-document: @blue-300;
         --highlight-toolbar-tab-underline-spreadsheet: @neutral-150;
         --highlight-toolbar-tab-underline-presentation: @neutral-150;
         --highlight-toolbar-tab-underline-pdf: @neutral-150;
@@ -176,7 +193,7 @@
 
         //--menu-icon-item-checked-offset-x: -20px;
         --border-sidemenu: 0 none;
-        --border-radius-toolbar: 8px;
+        --border-radius-toolbar: 10px;
         --toolbar-tab-radius: 5px;
         --toolbar-tab-line-radius: 2px;
         --toolbar-tab-line-height: 3px;

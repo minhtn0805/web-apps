@@ -2,6 +2,25 @@
 
 :root {
     .theme-white {
+        // Trang Viet palette: the tokens are redefined for this theme only
+        @neutral-50: #F0F5F4;
+        @neutral-100: #E8EFEE;
+        @neutral-150: #D3DFDD;
+        @neutral-200: #BFCECB;
+        @neutral-550: #50625F;
+        @neutral-800: #1F2B2A;
+
+        @blue-50: #E6F3F1;
+        @blue-100: #CFE7E4;
+        @blue-200: #9ED3CC;
+        @blue-300: #6CC0B7;
+        @blue-400: #2A958C;
+        @blue-500: #0A6A66;
+        @blue-600: #085653;
+        @blue-700: #084C49;
+        @blue-800: #063B39;
+        @blue-900: #042A28;
+
         //--toolbar-header-document: @neutral-50;
         --toolbar-header-document: @neutral-50;
         --toolbar-header-spreadsheet: @neutral-50;
@@ -33,9 +52,9 @@
         --background-pane: @neutral-50;
         --background-pane-additional: @neutral-50;
 
-        --highlight-button-hover: @neutral-150;
-        --highlight-button-pressed: @neutral-200;
-        --highlight-button-pressed-hover: @neutral-200;
+        --highlight-button-hover: #E8F2F0;
+        --highlight-button-pressed: #DDEFEC;
+        --highlight-button-pressed-hover: @blue-100;
         --highlight-primary-dialog-button-hover: @blue-600;
         --highlight-primary-dialog-button-pressed: @blue-700;
         --highlight-header-button-hover: @alpha-300;
@@ -81,13 +100,13 @@
         --icon-red: @red-500;
         --icon-success: @green-500;
 
-        --highlight-header-tab-underline-document: #446995;
+        --highlight-header-tab-underline-document: @blue-500;
         --highlight-header-tab-underline-spreadsheet: #3A8056;
         --highlight-header-tab-underline-presentation: #B75B44;
         --highlight-header-tab-underline-pdf: #AA5252;
         --highlight-header-tab-underline-visio: #444796;
 
-        --highlight-toolbar-tab-underline-document: #446995;
+        --highlight-toolbar-tab-underline-document: @blue-500;
         --highlight-toolbar-tab-underline-spreadsheet: #3A8056;
         --highlight-toolbar-tab-underline-presentation: #B75B44;
         --highlight-toolbar-tab-underline-pdf: #AA5252;
@@ -178,7 +197,7 @@
 
         //--menu-icon-item-checked-offset-x: -20px;
         --border-sidemenu: 0 none;
-        --border-radius-toolbar: 8px;
+        --border-radius-toolbar: 10px;
         --toolbar-tab-radius: 5px;
         --toolbar-tab-line-radius: 2px;
         --toolbar-tab-line-height: 3px;
