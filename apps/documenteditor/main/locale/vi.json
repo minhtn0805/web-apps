@@ -1491,6 +1491,7 @@
   "DE.Controllers.Mailings.textFileName": "Thư đã trộn",
   "DE.Controllers.Mailings.textLostList": "Không tìm thấy danh sách người nhận \"%1\" của tài liệu này. Bạn có muốn chọn lại không?",
   "DE.Controllers.Mailings.textNetworkList": "Danh sách người nhận \"%1\" của tài liệu này nằm trên mạng. Bạn có muốn mở không?",
+  "DE.Controllers.Mailings.warnEmpty": "Không có thư nào để trộn: điều kiện trong tài liệu đã bỏ qua tất cả người nhận.",
   "DE.Controllers.Mailings.warnRecipientsChanged": "Danh sách người nhận đã thay đổi. Số dòng đã bỏ chọn nhưng không còn tìm thấy: %1. Hãy kiểm tra lại người nhận trước khi trộn.",
   "DE.Controllers.Mailings.warnUnknownFields": "Danh sách không có cột cho các trường: %1.<br>Các trường này sẽ được giữ nguyên. Bạn có muốn tiếp tục không?",
   "DE.Controllers.Main.applyChangesTextText": "Đang tải các thay đổi...",

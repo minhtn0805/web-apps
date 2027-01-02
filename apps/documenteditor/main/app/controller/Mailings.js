@@ -107,6 +107,7 @@ define([
             api.asc_registerCallback('asc_onMailMergeSelectSheet', _.bind(this.onSelectSheet, this));
             api.asc_registerCallback('asc_onMailMergeLoadError', _.bind(this.onLoadError, this));
             api.asc_registerCallback('asc_onMailMergeRecipientsChanged', _.bind(this.onRecipientsChanged, this));
+            api.asc_registerCallback('asc_onMailMergeEmpty', _.bind(this.onMergeEmpty, this));
             api.asc_registerCallback('asc_onMailMergeLinkLost', _.bind(this.onLinkLost, this));
 
             // Numbers and dates of the list have the same format as in a spreadsheet
@@ -223,6 +224,13 @@ define([
             });
         },
 
+        onMergeEmpty: function() {
+            Common.UI.warning({
+                msg: this.warnEmpty,
+                callback: _.bind(this.endEdit, this)
+            });
+        },
+
         onInsertField: function(name) {
             this.endPreview();
             this.api.asc_AddMailMergeField(name);
@@ -328,6 +336,7 @@ define([
 
         errorLoad: 'The list can\'t be read. Check that the file isn\'t protected with a password, and its first row has names of columns.',
         warnUnknownFields: 'The list has no columns for these fields: %1.<br>They will be left as is. Do you want to continue?',
+        warnEmpty: 'There are no letters to merge: all the recipients are skipped by the conditions of the document.',
         warnRecipientsChanged: 'The list of recipients has been changed. Excluded rows which aren\'t found anymore: %1. Check the recipients before the merge.',
         textFileName: 'Merged letters',
         textLostList: 'The list of recipients "%1" of this document isn\'t found. Do you want to select it again?',
