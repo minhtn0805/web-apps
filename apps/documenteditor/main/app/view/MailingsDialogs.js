@@ -55,6 +55,10 @@ define([], function () {
         return combo;
     };
 
+    var removeDiacritics = function (text) {
+        return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    };
+
     // The base of the dialogs: options.handler(result, value)
     var BaseDialog = Common.UI.Window.extend({
         options: {
@@ -161,9 +165,8 @@ define([], function () {
             // The most frequent condition is a form of address
             var names = this.options.names,
                 gender = _.find(names, function (name) {
-                    // Names of columns are compared without diacritics: 'Giới tính', 'GioiTinh', 'gioi_tinh'
-                    name = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-                    return /gioi[\s_-]*tinh|^(gioi|phai|sex)$|gender/i.test(name);
+                    // 'Giới tính', 'GioiTinh', 'gioi_tinh'
+                    return /gioi[\s_-]*tinh|^(gioi|phai|sex)$|gender/i.test(removeDiacritics(name));
                 });
             this.cmbField = createCombo($window.find('#mailings-dlg-field'), _.map(names, function (name) {
                 return {displayValue: name, value: name};
@@ -176,10 +179,22 @@ define([], function () {
                 {displayValue: this.textLessEqual, value: '<='},
                 {displayValue: this.textGreaterEqual, value: '>='}
             ], '=');
-            this.txtValue = createInput('#mailings-dlg-value', this.textValue, gender ? this.textMale : '');
+            this.txtValue = createInput('#mailings-dlg-value', this.textValue, gender ? this.getMaleValue(gender) : '');
             this.txtThen = createInput('#mailings-dlg-then', this.textThen, gender ? this.textMr : '');
             this.txtElse = createInput('#mailings-dlg-else', this.textElse, gender ? this.textMrs : '');
             this.controls = [this.cmbField, this.cmbOperator, this.txtValue, this.txtThen, this.txtElse];
+        },
+
+        // The list can be in another language than the interface
+        getMaleValue: function (name) {
+            var values = this.options.getValues(name),
+                find = function (regexp) {
+                    return _.find(values, function (value) {
+                        return regexp.test(removeDiacritics(value));
+                    });
+                };
+            return find(/^(nam|trai|ong|male|man|m|mr\.?)$/i) || find(/^(nu|gai|ba)$/i) && 'Nam' || find(/^(female|woman)$/i) && 'Male' ||
+                find(/^f$/i) && 'M' || this.textMale;
         },
 
         getSettings: function () {
